@@ -1,0 +1,41 @@
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: poi-io-hpa
+  namespace: poi
+  labels:
+    app: poi-io
+    app.kubernetes.io/name: poi-io
+    app.kubernetes.io/component: workload-io
+    app.kubernetes.io/part-of: poi-stack
+    poi.autoscaling/type: hpa
+    poi.autoscaling/policy: conservative
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: StatefulSet
+    name: poi-io
+  minReplicas: 1
+  maxReplicas: 3
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 45
+      selectPolicy: Max
+      policies:
+        - type: Pods
+          value: 1
+          periodSeconds: 45
+    scaleDown:
+      stabilizationWindowSeconds: 180
+      selectPolicy: Min
+      policies:
+        - type: Pods
+          value: 1
+          periodSeconds: 60
