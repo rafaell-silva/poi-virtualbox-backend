@@ -258,6 +258,14 @@ O roteiro completo de provisionamento na nuvem OpenStack/LSD, instalação do Mi
 - [`k8s/scripts/configure-nginx-proxy.sh`](k8s/scripts/configure-nginx-proxy.sh) — configura o Nginx da VM apontando `/cpu/`, `/memory/` e `/io/` para os NodePorts do Minikube.
 - [`k8s/scripts/verify-k8s.sh`](k8s/scripts/verify-k8s.sh) — valida pods/serviços no namespace `poi`, NodePorts, Nginx local e Load Balancer externo.
 
+### Provisionamento Automático com HPA e VPA (Atividade 5 — Parte 2)
+O roteiro completo de instalação do **Metrics Server** e do **Vertical Pod Autoscaler (VPA)**, definição das políticas e execução comparativa de experimentos está em [`docs/kubernetes/AUTOSCALING.md`](docs/kubernetes/AUTOSCALING.md) (template de relatório em [`docs/kubernetes/REPORT_AUTOSCALING.md`](docs/kubernetes/REPORT_AUTOSCALING.md)).
+
+- **Políticas HPA (2 por aplicação):** `k8s/{cpu,memory,io}-bound/hpa-{conservative,aggressive}.yaml`
+- **Políticas VPA (2 por aplicação):** `k8s/{cpu,memory,io}-bound/vpa-{conservative,elastic}.yaml`
+- **Instalação e validação:** [`k8s/scripts/install-autoscaling.sh`](k8s/scripts/install-autoscaling.sh) e [`k8s/scripts/verify-autoscaling.sh`](k8s/scripts/verify-autoscaling.sh)
+- **Execução, coleta e gráficos:** [`k8s/scripts/run_k8s_experiments.sh`](k8s/scripts/run_k8s_experiments.sh), [`k8s/metrics/k8s_monitor.py`](k8s/metrics/k8s_monitor.py), [`k8s/k6/load_autoscaling_ramp.js`](k8s/k6/load_autoscaling_ramp.js) e [`k8s/plots/generate_k8s_plots.py`](k8s/plots/generate_k8s_plots.py)
+
 ## Resultados
 
 - Resultados brutos: `src/*/data/results/` (CSVs do k6 e `sys_vm_*` da VM).
