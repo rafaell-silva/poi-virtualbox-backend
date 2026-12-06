@@ -1,0 +1,34 @@
+apiVersion: autoscaling.k8s.io/v1
+kind: VerticalPodAutoscaler
+metadata:
+  name: poi-io-vpa
+  namespace: poi
+  labels:
+    app: poi-io
+    app.kubernetes.io/name: poi-io
+    app.kubernetes.io/component: workload-io
+    app.kubernetes.io/part-of: poi-stack
+    poi.autoscaling/type: vpa
+    poi.autoscaling/policy: elastic
+spec:
+  targetRef:
+    apiVersion: apps/v1
+    kind: StatefulSet
+    name: poi-io
+  updatePolicy:
+    updateMode: "Auto"
+    minReplicas: 1
+  resourcePolicy:
+    containerPolicies:
+      - containerName: poi-io
+        mode: "Auto"
+        controlledResources: ["cpu", "memory"]
+        controlledValues: RequestsOnly
+        minAllowed:
+          cpu: "100m"
+          memory: "64Mi"
+        maxAllowed:
+          cpu: "1000m"
+          memory: "768Mi"
+      - containerName: fix-io-dir-permissions
+        mode: "Off"
