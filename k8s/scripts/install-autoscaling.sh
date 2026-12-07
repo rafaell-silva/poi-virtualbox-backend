@@ -50,12 +50,13 @@ done
 echo "=== [3/4] Instalando Vertical Pod Autoscaler (${VPA_VERSION}) ==="
 if [ -d "${VPA_REPO_DIR}/.git" ]; then
     echo "Atualizando clone existente em ${VPA_REPO_DIR}..."
-    git -C "${VPA_REPO_DIR}" fetch --depth 1 origin "${VPA_VERSION}"
+    git -C "${VPA_REPO_DIR}" fetch --depth 1 --tags origin "${VPA_VERSION}"
     git -C "${VPA_REPO_DIR}" checkout -f FETCH_HEAD
 else
     rm -rf "${VPA_REPO_DIR}"
     git clone --depth 1 --branch "${VPA_VERSION}" \
         https://github.com/kubernetes/autoscaler.git "${VPA_REPO_DIR}"
+    git -C "${VPA_REPO_DIR}" fetch --tags --depth 1 origin
 fi
 
 pushd "${VPA_REPO_DIR}/vertical-pod-autoscaler" >/dev/null
