@@ -71,9 +71,15 @@ echo "=== [4/4] Ajustando vpa-updater (--min-replicas=${VPA_MIN_REPLICAS}) e agu
 # Por padrão o vpa-updater exige >=2 réplicas para evictar pods. Ajustamos para
 # permitir que workloads com 1 réplica (como StatefulSet poi-io) também sejam
 # redimensionados durante os experimentos.
-if ! kubectl -n kube-system get deployment vpa-updater -o jsonpath='{.spec.template.spec.containers[0].args}' | grep -q -- "--min-replicas"; then
-    kubectl -n kube-system patch deployment vpa-updater --type='json' \
-        -p="[{\"op\":\"add\",\"path\":\"/spec/template/spec/containers/0/args/-\",\"value\":\"--min-replicas=${VPA_MIN_REPLICAS}\"}]"
+CURRENT_ARGS="$(kubectl -n kube-system get deployment vpa-updater -o jsonpath='{.spec.template.spec.containers[0].args}')"
+if ! echo "${CURRENT_ARGS}" | grep -q -- "--min-replicas"; then
+    if [ -z "${CURRENT_ARGS}" ]; then
+        kubectl -n kube-system patch deployment vpa-updater --type='json' \
+            -p="[{\"op\":\"add\",\"path\":\"/spec/template/spec/containers/0/args\",\"value\":[\"--min-replicas=${VPA_MIN_REPLICAS}\"]}]"
+    else
+        kubectl -n kube-system patch deployment vpa-updater --type='json' \
+            -p="[{\"op\":\"add\",\"path\":\"/spec/template/spec/containers/0/args/-\",\"value\":\"--min-replicas=${VPA_MIN_REPLICAS}\"}]"
+    fi
 fi
 
 for dep in vpa-recommender vpa-updater vpa-admission-controller; do
